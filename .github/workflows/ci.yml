@@ -1,0 +1,34 @@
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        required: false
+        type: string
+        default: '.'
+      build-command:
+        required: false
+        type: string
+        default: 'bun run build'
+    secrets:
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:
+        required: false
+      CLERK_SECRET_KEY:
+        required: false
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+        working-directory: ${{ inputs.working-directory }}
+      - run: bunx biome check --reporter=github .
+        working-directory: ${{ inputs.working-directory }}
+      - run: bunx tsc --noEmit
+        working-directory: ${{ inputs.working-directory }}
+      - run: ${{ inputs.build-command }}
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
